@@ -177,6 +177,14 @@ public sealed class KktHealth
     [JsonPropertyName("error")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Error { get; set; }
+
+    [JsonPropertyName("fromCache")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? FromCache { get; set; }
+
+    [JsonPropertyName("checkedAt")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CheckedAt { get; set; }
 }
 
 public sealed class FmuHealth

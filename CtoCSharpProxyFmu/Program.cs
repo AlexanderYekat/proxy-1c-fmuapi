@@ -51,6 +51,8 @@ public static class Program
         builder.Services.AddSingleton<RequestLogHub>();
         builder.Services.AddSingleton<ProxyForwarder>();
         builder.Services.AddSingleton<HealthChecker>();
+        builder.Services.AddSingleton<HealthSnapshotStore>();
+        builder.Services.AddHostedService<HealthCacheHostedService>();
         builder.Services.AddHttpClient("proxy", client =>
         {
             client.Timeout = TimeSpan.FromMinutes(3);
@@ -79,9 +81,24 @@ public static class Program
 
         app.MapGet("/api/settings", (ConfigService config) => Results.Json(config.Current));
 
-        app.MapGet("/health", async (HealthChecker health, CancellationToken cancellationToken) =>
+        // ?cached=1 — снимок без ожидания Delphi/FMU; без флага — live + обновление кеша
+        app.MapGet("/health", async (
+            HttpRequest request,
+            HealthChecker health,
+            HealthSnapshotStore snapshotStore,
+            ConfigService configService,
+            CancellationToken cancellationToken) =>
         {
+            var cached = string.Equals(request.Query["cached"], "1", StringComparison.Ordinal)
+                         || string.Equals(request.Query["cached"], "true", StringComparison.OrdinalIgnoreCase);
+
+            if (cached)
+            {
+                return Results.Json(snapshotStore.GetCachedOrEmpty(configService.Current));
+            }
+
             var report = await health.CheckAsync(cancellationToken);
+            snapshotStore.Update(report);
             return Results.Json(report);
         });
 

@@ -1,6 +1,6 @@
 ; Installation script for proxy service
 #define MyAppName "cto_csharp_proxyfmu"
-#define MyAppVersion "2026.07.23.03"
+#define MyAppVersion "2026.08.11.01"
 #define MyAppPublisher "CTO CSharp"
 #define MyAppExeName "cto_csharp_proxyfmu.exe"
 
